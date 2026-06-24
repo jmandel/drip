@@ -76,3 +76,6 @@ android/app/src/main/assets/*
 # yarn
 .yarn/*
 yarn-error.log
+
+# Codex local scratch space
+.codex-tmp/

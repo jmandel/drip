@@ -442,6 +442,23 @@
           "text": "Export data in CSV format for backup or other use",
           "title": "My drip data export"
         },
+        "sampleData": {
+          "button": "Load sample data",
+          "cancel": "Cancel",
+          "errorTitle": "Could not load sample data",
+          "success": "Sample Drip data loaded",
+          "text": "Add a rich synthetic seven-cycle dataset as ordinary Drip entries. You can inspect and edit it in Calendar and Chart before exporting it as a FHIR SMART Health Link. Existing cycle days on the same dates will be replaced.",
+          "title": "Sample Drip data"
+        },
+        "fhirShare": {
+          "button": "Open FHIR viewer",
+          "error": {
+            "noData": "There is no data to share",
+            "title": "Could not create SMART Health Link"
+          },
+          "text": "Create a Period Tracking MVP FHIR Bundle from Drip entries, encrypt it locally as a SMART Health Link, upload only ciphertext, and open the clinician viewer.",
+          "title": "Share FHIR SMART Health Link"
+        },
         "import": {
           "button": "Import data",
           "dialog": {

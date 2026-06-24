@@ -5,6 +5,8 @@ import AppPage from '../../common/app-page'
 import DeleteData from './DeleteData'
 import ImportData from './ImportData'
 import ExportData from './ExportData'
+import SeedSampleData from './SeedSampleData'
+import ShareFhirData from './ShareFhirData'
 
 const DataManagement = () => {
   const [isLoading, setIsLoading] = useState(false)
@@ -28,6 +30,8 @@ const DataManagement = () => {
         closePasswordConfirmation={closePasswordConfirmation}
         setIsLoading={setIsLoading}
       />
+      <SeedSampleData setIsLoading={setIsLoading} />
+      <ShareFhirData setIsLoading={setIsLoading} />
       <ImportData
         closePasswordConfirmation={closePasswordConfirmation}
         setIsLoading={setIsLoading}
