@@ -32,9 +32,37 @@ describe('FHIR viewer opener', () => {
       failOnCancel: false,
     })
   })
+
+  test('shares the viewer URL on request', async () => {
+    const { Share, shareViewerLink } = loadOpenViewer()
+
+    Share.open.mockResolvedValue()
+
+    await shareViewerLink('https://periodicity.fhir.me/#shlink:/demo')
+
+    expect(Share.open).toHaveBeenCalledWith({
+      title: 'FHIR SMART Health Link viewer',
+      message: 'https://periodicity.fhir.me/#shlink:/demo',
+      url: 'https://periodicity.fhir.me/#shlink:/demo',
+      failOnCancel: false,
+    })
+  })
+
+  test('copies the viewer URL to the clipboard', () => {
+    const { Clipboard, copyViewerLink } = loadOpenViewer()
+
+    copyViewerLink('https://periodicity.fhir.me/#shlink:/demo')
+
+    expect(Clipboard.setString).toHaveBeenCalledWith(
+      'https://periodicity.fhir.me/#shlink:/demo'
+    )
+  })
 })
 
 function loadOpenViewer() {
+  const Clipboard = {
+    setString: jest.fn(),
+  }
   const Linking = {
     openURL: jest.fn(),
   }
@@ -42,10 +70,21 @@ function loadOpenViewer() {
     open: jest.fn(),
   }
 
-  jest.doMock('react-native', () => ({ Linking }))
+  jest.doMock('react-native', () => ({ Clipboard, Linking }))
   jest.doMock('react-native-share', () => Share)
 
-  const { openViewer } = require('../lib/fhir-sharing/open-viewer')
+  const {
+    copyViewerLink,
+    openViewer,
+    shareViewerLink,
+  } = require('../lib/fhir-sharing/open-viewer')
 
-  return { Linking, Share, openViewer }
+  return {
+    Clipboard,
+    Linking,
+    Share,
+    copyViewerLink,
+    openViewer,
+    shareViewerLink,
+  }
 }

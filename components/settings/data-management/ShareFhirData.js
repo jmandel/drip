@@ -9,13 +9,12 @@ import {
 } from '../../../db'
 import { buildPeriodTrackingBundle } from '../../../lib/fhir-sharing/fhir-bundle'
 import { createSmartHealthLink } from '../../../lib/fhir-sharing/smart-health-link'
-import { openViewer } from '../../../lib/fhir-sharing/open-viewer'
 
 import AppText from '../../common/app-text'
 import Button from '../../common/button'
 import Segment from '../../common/segment'
 
-const ShareFhirData = ({ setIsLoading }) => {
+const ShareFhirData = ({ onShareCreated, setIsLoading }) => {
   const { t } = useTranslation(null, {
     keyPrefix: 'sideMenu.settings.data.fhirShare',
   })
@@ -31,7 +30,7 @@ const ShareFhirData = ({ setIsLoading }) => {
 
       const bundle = buildPeriodTrackingBundle(cycleDays)
       const { viewerUrl } = await createSmartHealthLink(bundle)
-      await openViewer(viewerUrl)
+      onShareCreated(viewerUrl)
     } catch (err) {
       Alert.alert(t('error.title'), err.message)
     } finally {
@@ -50,6 +49,7 @@ const ShareFhirData = ({ setIsLoading }) => {
 }
 
 ShareFhirData.propTypes = {
+  onShareCreated: PropTypes.func.isRequired,
   setIsLoading: PropTypes.func.isRequired,
 }
 

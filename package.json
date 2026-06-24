@@ -50,6 +50,7 @@
     "patch-package": "^8.0.1",
     "postinstall-postinstall": "^2.1.0",
     "prop-types": "^15.8.1",
+    "qrcode-generator": "^1.4.4",
     "react": "17.0.2",
     "react-i18next": "^15.4.1",
     "react-native": "0.68.5",

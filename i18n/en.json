@@ -451,12 +451,18 @@
           "title": "Sample Drip data"
         },
         "fhirShare": {
-          "button": "Open FHIR viewer",
+          "button": "Show SMART Health Link QR",
           "error": {
             "noData": "There is no data to share",
             "title": "Could not create SMART Health Link"
           },
-          "text": "Create a Period Tracking MVP FHIR Bundle from Drip entries, encrypt it locally as a SMART Health Link, upload only ciphertext, and open the clinician viewer.",
+          "modal": {
+            "copied": "SMART Health Link copied",
+            "copy": "Copy link",
+            "text": "Show this QR to a clinician, or copy the link.",
+            "title": "SMART Health Link QR"
+          },
+          "text": "Create a Period Tracking MVP FHIR Bundle from Drip entries, encrypt it locally as a SMART Health Link, upload only ciphertext, and show a QR/link a clinician can scan.",
           "title": "Share FHIR SMART Health Link"
         },
         "import": {

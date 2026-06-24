@@ -5,7 +5,7 @@
 - Settings > Data can seed a rich local demonstration dataset into Drip's Realm database.
 - Settings > Data can build a FHIR R4 Period Tracking MVP Bundle from stored Drip data.
 - The Android app encrypts the exact Bundle locally as a compact JWE using AES-256-GCM.
-- The app uploads only ciphertext to `https://ktc.joshuamandel.com` and opens a `https://periodicity.fhir.me/#shlink:/...` viewer-prefixed URL, with an Android share-sheet fallback if the browser handoff fails.
+- The app uploads only ciphertext to `https://ktc.joshuamandel.com` and shows a SMART Health Link QR/link inside Drip, with an explicit copy-link action.
 - The local dev server remains available for offline development; it serves the IG's client-side viewer, reports ciphertext-only health diagnostics, and serves encrypted direct-file SHLink payloads.
 
 ## Mapping decisions
@@ -45,19 +45,19 @@ In another terminal, install the debug app on the active Android target:
 yarn android
 ```
 
-Open Drip and go to Settings > Data. Tap "Load sample data", then tap "Open FHIR viewer".
+Open Drip and go to Settings > Data. Tap "Load sample data", then tap "Show SMART Health Link QR".
 
 By default, the app:
 
 - Builds the FHIR Bundle from ordinary Drip `CycleDay` records already visible in Calendar and Chart.
-- Creates KTC share material locally: a compact JWE, SHLink key, and bearer management token.
+- Creates KTC share material locally: a raw-DEFLATE compressed compact JWE, SHLink key, and bearer management token.
 - Calls `POST https://ktc.joshuamandel.com/api/links` with expiry and max-use policy.
 - Uploads the compact JWE ciphertext to `POST https://ktc.joshuamandel.com/api/manage/files`.
-- Opens `https://periodicity.fhir.me/#shlink:/...`.
+- Shows a scannable QR and copyable `https://periodicity.fhir.me/#shlink:/...` link.
 
 KTC stores ciphertext and opaque link metadata only. The plaintext FHIR Bundle and SHLink decryption key are not sent to KTC; the key stays in the URL fragment after `#`.
 
-The current public viewer pre-fills the `shlink:/...` from the URL fragment and asks the user to tap "Open link" before it retrieves/decrypts the ciphertext.
+The public viewer at `https://periodicity.fhir.me/` pre-fills the `shlink:/...` from the URL fragment and asks the viewer user to tap "Open link" before it retrieves/decrypts the ciphertext.
 
 ### Local fallback
 
@@ -74,10 +74,10 @@ The explicit local code path uploads to `http://127.0.0.1:8787/shl` first, then 
 
 Current local checks:
 
-- `TMPDIR=$PWD/.codex-tmp yarn test share-fhir-data shl-dev-server smart-health-link --runInBand --forceExit` passes 22 Jest suites / 104 tests, including Bundle mapping, unsupported source-value failure, KTC upload behavior, local SHLink URL/fallback behavior, Android share-sheet fallback, and local server diagnostics.
+- `TMPDIR=$PWD/.codex-tmp yarn test smart-health-link share-fhir-data qr-code --runInBand --forceExit` passes 23 Jest suites / 107 tests, including Bundle mapping, unsupported source-value failure, KTC upload behavior, local SHLink URL/fallback behavior, QR rendering, clipboard copy behavior, and local server diagnostics.
 - `yarn lint ...` reports 0 errors and two pre-existing React hook warnings outside the FHIR sharing code.
 - The generated rich demo Bundle transforms through the IG viewer core into 7 cycles and 161 daily records.
 - `yarn shl-dev-server` serves `/viewer/`, reports `{ ok, viewerDir, shares }` from `/healthz`, accepts compact JWE uploads at `POST /shl`, logs ciphertext payload IDs and retrievals, and returns ciphertext as `application/jose` with `Cache-Control: no-store` from direct-file SHLink URLs.
 - The Android native module source compiles against temporary React Native/Android stubs; invoking `ShlinkCryptoModule.createCompactJwe(...)` in that harness produces a 5-part compact JWE that decrypts with the IG viewer's `decryptCompact`.
 - `./gradlew :app:assembleDebug` completes with the local Android SDK configured in `android/local.properties`.
-- On the `drip_api34` emulator, the rebuilt `com.drip` debug APK can load the sample data, open `https://periodicity.fhir.me/#shlink:/...`, retrieve the compact JWE from `https://ktc.joshuamandel.com/shl/...`, and render the public viewer summary after tapping "Open link": `decrypted · 546 resources`, source `drip.`, range `Dec 8 - Jun 21`, 6 completed cycles.
+- On the `drip_api34` emulator, the rebuilt `com.drip` debug APK can load the sample data and show a scannable in-app SMART Health Link QR for `https://periodicity.fhir.me/#shlink:/...`.

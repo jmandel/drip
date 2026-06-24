@@ -26,7 +26,7 @@ describe('SMART Health Link sharing utility', () => {
         expect(JSON.parse(options.body)).toEqual({
           flag: 'U',
           exp,
-          maxUses: 5,
+          maxUses: 25,
         })
 
         return Promise.resolve({
@@ -60,7 +60,7 @@ describe('SMART Health Link sharing utility', () => {
     expect(result.viewerUrl).toBe(`https://periodicity.fhir.me/#${result.shlink}`)
     expect(result.dataUrl).toBe('https://ktc.joshuamandel.com/shl/demo')
     expect(result.expiresAt).toBe(exp)
-    expect(result.maxUses).toBe(5)
+    expect(result.maxUses).toBe(25)
     expect(payload).toEqual({
       url: 'https://ktc.joshuamandel.com/shl/demo',
       key: 'abcdefghijklmnopqrstuvwxyzABCDEFGHijklmno',

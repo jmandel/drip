@@ -9,8 +9,10 @@ import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeMap;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.zip.Deflater;
 
 import javax.crypto.Cipher;
 import javax.crypto.Mac;
@@ -74,13 +76,13 @@ public class ShlinkCryptoModule extends ReactContextBaseJavaModule {
     byte[] iv = new byte[IV_BYTES];
     random.nextBytes(iv);
 
-    String protectedHeader = base64Url("{\"alg\":\"dir\",\"enc\":\"A256GCM\",\"cty\":\"application/fhir+json\"}".getBytes(StandardCharsets.UTF_8));
+    String protectedHeader = base64Url("{\"alg\":\"dir\",\"enc\":\"A256GCM\",\"zip\":\"DEF\",\"cty\":\"application/fhir+json\"}".getBytes(StandardCharsets.UTF_8));
     Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
     GCMParameterSpec spec = new GCMParameterSpec(TAG_BYTES * 8, iv);
     cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), spec);
     cipher.updateAAD(protectedHeader.getBytes(StandardCharsets.US_ASCII));
 
-    byte[] encrypted = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
+    byte[] encrypted = cipher.doFinal(deflateRaw(plaintext.getBytes(StandardCharsets.UTF_8)));
     int cipherTextLength = encrypted.length - TAG_BYTES;
     byte[] cipherText = new byte[cipherTextLength];
     byte[] tag = new byte[TAG_BYTES];
@@ -94,6 +96,23 @@ public class ShlinkCryptoModule extends ReactContextBaseJavaModule {
       + base64Url(cipherText)
       + "."
       + base64Url(tag);
+  }
+
+  private byte[] deflateRaw(byte[] input) {
+    Deflater deflater = new Deflater(Deflater.DEFAULT_COMPRESSION, true);
+    deflater.setInput(input);
+    deflater.finish();
+
+    ByteArrayOutputStream output = new ByteArrayOutputStream(input.length / 4);
+    byte[] buffer = new byte[8192];
+
+    while (!deflater.finished()) {
+      int length = deflater.deflate(buffer);
+      output.write(buffer, 0, length);
+    }
+
+    deflater.end();
+    return output.toByteArray();
   }
 
   private byte[] hkdfSha256(byte[] inputKeyingMaterial, byte[] info, int length) throws Exception {
